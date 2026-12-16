@@ -127,9 +127,11 @@ cg-board square.selected { background-color: rgb(200 116 63 / 0.5); }
 cg-board square.move-dest { background: radial-gradient(rgb(22 21 19 / 0.32) 18%, transparent 19%); }
 cg-board square.oc.move-dest { background: radial-gradient(transparent 0 78%, rgb(22 21 19 / 0.32) 79%); }
 cg-board square.move-dest:hover { background: rgb(22 21 19 / 0.16); }
-cg-board square.premove-dest { background: radial-gradient(rgb(10 0 20) 18%, transparent 19%); }
-cg-board square.oc.premove-dest { background: radial-gradient(transparent 0 78%, rgb(10 0 20) 79%); }
-cg-board square.current-premove { background-color: rgb(16 2 30 / 0.6); }
+/* Premoves as on Lichess (chessground's stock style): a translucent blue dot, a ring on pieces */
+cg-board square.premove-dest { background: radial-gradient(rgb(20 30 85 / 0.5) 22%, transparent 0); }
+cg-board square.oc.premove-dest { background: radial-gradient(transparent 0 80%, rgb(20 30 85 / 0.2) 80%); }
+cg-board square.premove-dest:hover { background: rgb(20 30 85 / 0.2); }
+cg-board square.current-premove { background-color: rgb(20 30 85 / 0.5); }
 cg-board square.check { background: radial-gradient(rgb(229 72 77 / 0.9) 0, rgb(229 72 77 / 0.35) 45%, transparent 70%); }
 
 .promotion {
