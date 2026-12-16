@@ -1,0 +1,22 @@
+{
+  "name": "wustite-web",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "engine": "node scripts/build-engine.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "openings": "node scripts/build-openings.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@lichess-org/chessground": "^10.5.0",
+    "chessops": "^0.15.2"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Play Wustite</title>
+    <meta name="description" content="Play chess in your browser against Wustite, an open-source chess engine written in Rust" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+  </head>
+  <body>
+    <main class="app">
+      <div class="board-col">
+        <div class="board-row">
+          <div id="evalbar" class="evalbar" aria-hidden="true"><div class="white"></div><span class="score"></span></div>
+          <p id="bar-tip" class="bar-tip" hidden></p>
+          <div class="board-wrap">
+            <div id="board" class="board"></div>
+          </div>
+        </div>
+
+        <section class="notation" data-show="notation" aria-label="FEN and PGN">
+          <div class="field-row">
+            <label for="fen">FEN</label>
+            <input id="fen" spellcheck="false" autocomplete="off" />
+            <div class="tools">
+              <button type="button" class="icon-btn" data-copy="fen" aria-label="Copy FEN"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></svg></button>
+              <button type="button" class="icon-btn" data-paste="fen" aria-label="Paste FEN"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="8" y="3" width="8" height="4" rx="1" /><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" /></svg></button>
+              <button type="button" class="icon-btn" data-download="fen" aria-label="Download FEN"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg></button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="pgn">PGN</label>
+            <textarea id="pgn" rows="2" spellcheck="false"></textarea>
+            <div class="tools">
+              <button type="button" class="icon-btn" data-copy="pgn" aria-label="Copy PGN"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></svg></button>
+              <button type="button" class="icon-btn" data-paste="pgn" aria-label="Paste PGN"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="8" y="3" width="8" height="4" rx="1" /><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" /></svg></button>
+              <button type="button" class="icon-btn" data-download="pgn" aria-label="Download PGN"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg></button>
+            </div>
+          </div>
+          <p id="notation-msg" class="notation-msg" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <aside class="side">
+        <header class="top">
+          <h1><img src="favicon.png" alt="" width="24" height="24" />Wustite</h1>
+          <div class="top-tools">
+          <button type="button" id="sound-btn" class="icon-btn" aria-pressed="true" aria-label="Sound" title="Sound">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M11 5 6 9H3v6h3l5 4z" /><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /><path class="off" d="M3 3l18 18" /></svg>
+          </button>
+          <div class="menu-wrap">
+            <button type="button" id="view-btn" class="icon-btn" aria-expanded="false" aria-controls="view-menu" aria-label="Display options">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+            </button>
+            <div id="view-menu" class="menu" hidden>
+              <label><input type="checkbox" data-pref="evalbar" /> Eval bar</label>
+              <label><input type="checkbox" data-pref="graph" /> Eval graph</label>
+              <label><input type="checkbox" data-pref="search" /> Search details</label>
+              <label><input type="checkbox" data-pref="opening" /> Opening name</label>
+              <label><input type="checkbox" data-pref="notation" /> FEN and PGN</label>
+              <label><input type="checkbox" data-pref="coords" /> Board coordinates</label>
+            </div>
+          </div>
+          </div>
+        </header>
+
+        <section id="setup" class="setup" aria-label="New game">
+          <div class="field">
+            <span class="label">Play as</span>
+            <div class="segmented" role="group" aria-label="Play as">
+              <button type="button" data-color="white" aria-pressed="true">White</button>
+              <button type="button" data-color="black" aria-pressed="false">Black</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Your clock</span>
+            <div class="chips" role="group" aria-label="Your clock">
+              <button type="button" data-clock="" aria-pressed="false" class="word">Unlimited</button>
+              <button type="button" data-clock="1+0" aria-pressed="false">1+0</button>
+              <button type="button" data-clock="3+2" aria-pressed="false">3+2</button>
+              <button type="button" data-clock="5+3" aria-pressed="true">5+3</button>
+              <button type="button" data-clock="10+5" aria-pressed="false">10+5</button>
+              <button type="button" data-clock="custom" aria-pressed="false" class="word">Custom</button>
+            </div>
+            <div class="custom" id="clock-custom" hidden>
+              <label><input type="number" id="custom-min" min="0.25" max="180" step="0.25" value="15" /> min</label>
+              <span class="plus">+</span>
+              <label><input type="number" id="custom-inc" min="0" max="60" step="1" value="10" /> s per move</label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Wustite thinks</span>
+            <div class="segmented" role="group" aria-label="How Wustite uses time">
+              <button type="button" data-mode="move" aria-pressed="true">Per move</button>
+              <button type="button" data-mode="game" aria-pressed="false">Whole game</button>
+            </div>
+            <div class="chips" id="think-move" role="group" aria-label="Time per move">
+              <button type="button" data-think="100" aria-pressed="false">0.1 s</button>
+              <button type="button" data-think="500" aria-pressed="false">0.5 s</button>
+              <button type="button" data-think="1000" aria-pressed="true">1 s</button>
+              <button type="button" data-think="3000" aria-pressed="false">3 s</button>
+              <button type="button" data-think="custom" aria-pressed="false" class="word wide">Custom</button>
+            </div>
+            <div class="custom" id="think-custom" hidden>
+              <label><input type="number" id="custom-think" min="0.05" max="60" step="0.05" value="2" /> s per move</label>
+            </div>
+            <div class="chips" id="think-game" role="group" aria-label="Wustite's clock" hidden>
+              <button type="button" data-eclock="same" aria-pressed="true" class="word">Same as you</button>
+              <button type="button" data-eclock="1+0" aria-pressed="false">1+0</button>
+              <button type="button" data-eclock="3+2" aria-pressed="false">3+2</button>
+              <button type="button" data-eclock="5+3" aria-pressed="false">5+3</button>
+              <button type="button" data-eclock="10+5" aria-pressed="false">10+5</button>
+              <button type="button" data-eclock="custom" aria-pressed="false" class="word">Custom</button>
+            </div>
+            <div class="custom" id="eclock-custom" hidden>
+              <label><input type="number" id="ecustom-min" min="0.25" max="180" step="0.25" value="15" /> min</label>
+              <span class="plus">+</span>
+              <label><input type="number" id="ecustom-inc" min="0" max="60" step="1" value="10" /> s per move</label>
+            </div>
+          </div>
+          <button type="button" id="start" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>Start game</button>
+        </section>
+
+        <section id="game" class="game" aria-label="Game" hidden>
+          <p id="status" class="sr-only" aria-live="polite"></p>
+
+          <div class="player" id="row-engine">
+            <span class="who">Wustite</span>
+            <span class="state"><span class="spinner" aria-hidden="true"></span><span class="say"></span></span>
+            <span class="clock"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 2h4M12 14l3-3" /><circle cx="12" cy="14" r="8" /></svg><time></time></span>
+          </div>
+
+          <div class="graph-wrap" data-show="graph">
+            <svg id="graph" class="graph" viewBox="0 0 280 48" preserveAspectRatio="none" role="img" aria-label="Evaluation over the game"></svg>
+            <p id="graph-tip" class="graph-tip" hidden></p>
+          </div>
+          <p class="search" data-show="search" aria-label="Last search">
+            Depth <span id="depth">–</span> · Eval <span id="eval">–</span> · Nodes <span id="nodes">–</span>
+          </p>
+
+          <div class="sheet">
+            <a id="opening" class="opening" data-show="opening" target="_blank" rel="noopener">Starting position</a>
+            <div id="moves" class="moves" role="list" aria-label="Moves"></div>
+            <div class="nav">
+              <button type="button" id="prev" class="icon-btn" aria-label="Previous move"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 18l-6-6 6-6" /></svg></button>
+              <button type="button" id="next" class="icon-btn" aria-label="Next move"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 18l6-6-6-6" /></svg></button>
+              <button type="button" id="to-game" class="link" hidden>Back to game</button>
+              <button type="button" id="play-here" class="link" hidden>Play from here</button>
+            </div>
+          </div>
+
+          <div class="player" id="row-you">
+            <span class="who">You</span>
+            <span class="state"><span class="say"></span></span>
+            <span class="clock"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 2h4M12 14l3-3" /><circle cx="12" cy="14" r="8" /></svg><time></time></span>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="new-game" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>New game</button>
+            <button type="button" id="takeback" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>Take back</button>
+          </div>
+        </section>
+
+        <footer>
+          <a class="icon-btn" href="https://github.com/wustite-chess/wustite" aria-label="Engine source on GitHub" title="Engine source on GitHub">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.640-.5-5.360-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.930 17.380 9 18v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></svg>
+          </a>
+          <a class="icon-btn" href="https://github.com/wustite-chess/wustite/blob/main/LICENSE" aria-label="Licence: GPL-3.0" title="Licence: GPL-3.0">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v18M7 21h10M3 7h18M6 7l-3 7a3 3 0 0 0 6 0L6 7M18 7l-3 7a3 3 0 0 0 6 0l-3-7" /></svg>
+          </a>
+        </footer>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
