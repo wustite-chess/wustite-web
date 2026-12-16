@@ -29,7 +29,7 @@ npm run engine
 npm run dev
 ```
 
-`npm run engine` compiles the engine to WebAssembly in `src/pkg`. The browser bindings aren't in the engine repo yet, so the script checks out the engine commit named in `engine/COMMIT` into `.engine/` and applies the patches in `engine/` before building. To build from your own engine checkout instead, set `WUSTITE_DIR` to its path.
+`npm run engine` compiles the `wasm/` crate to WebAssembly in `src/pkg`. That crate pulls the engine from GitHub at the commit pinned in `wasm/Cargo.toml`.
 
 Other scripts:
 

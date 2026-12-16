@@ -1,0 +1,19 @@
+[package]
+name = "wustite-web"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wustite = { git = "https://github.com/wustite-chess/wustite", rev = "440eac13842e3bfc519edbeb4e1a0d635d3539fc", default-features = false }
+wasm-bindgen = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
