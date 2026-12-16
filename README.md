@@ -7,7 +7,6 @@
 # Wustite web
 
 [![License: GPL v3](https://shieldcn.dev/github/license/wustite-chess/wustite-web.svg)](LICENSE)
-![Play Wustite](https://shieldcn.dev/badge/play-wustite-000012.svg?logo=ri%3AFaPlay)
 
 </div>
 
