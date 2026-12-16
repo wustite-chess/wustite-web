@@ -274,7 +274,8 @@ h1 img { display: block; width: 24px; height: 24px; }
 .chips button:disabled { opacity: 0.35; cursor: default; }
 
 /* Your clock: Lichess-style preset tiles, time over its category */
-.presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.presets button { grid-column: span 2; }
 
 .presets button {
   display: flex;
@@ -294,8 +295,10 @@ h1 img { display: block; width: 24px; height: 24px; }
 .presets strong { font: 500 16px/20px var(--sans); font-variant-numeric: tabular-nums; color: var(--text); }
 .presets span { color: var(--muted); font-size: 12px; line-height: 16px; }
 .presets .word { height: 36px; font-size: 13px; }
-.presets .wide { grid-column: span 2; }
-.presets button:hover { color: var(--text); background: var(--raised); }
+.presets .word { grid-column: span 3; }
+.presets .full { grid-column: 1 / -1; }
+.presets button:disabled { opacity: 0.35; cursor: default; }
+.presets button:hover:not(:disabled) { color: var(--text); background: var(--raised); }
 .presets button[aria-pressed='true'] { background: var(--raised); color: var(--text); border-color: rgb(239 233 222 / 0.24); }
 
 /* Game */
