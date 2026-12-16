@@ -1,4 +1,4 @@
-"""Writes src/sounds/{move,capture,notify}.mp3 from scratch.
+"""Writes src/sounds/{move,capture,check,castle,mate}.mp3 from scratch.
 
 Each hit is band-limited noise plus a low thump and a few damped sine modes,
 tuned by ear and by spectrum to feel like a wooden piece on a board.
@@ -42,14 +42,49 @@ def capture():
     return y / np.abs(y).max() * 0.95
 
 
-def notify():
-    t = np.arange(int(SR * 0.6)) / SR
-    y = np.zeros(len(t))
-    for start, gain in [(0, 1.0), (0.3, 0.3)]:
-        tt = np.clip(t - start, 0, None)
-        env = np.where(t >= start, np.minimum(1, tt / 0.005) * np.exp(-tt / 0.09), 0)
-        y += gain * env * (np.sin(2 * np.pi * 565 * tt) + 0.3 * np.sin(2 * np.pi * 1130 * tt) + 0.12 * np.sin(2 * np.pi * 1695 * tt))
-    return y / np.abs(y).max() * 0.8
+def place(y, part, at):
+    """Adds `part` into `y` starting `at` seconds in, growing `y` if needed."""
+    start = int(at * SR)
+    if start + len(part) > len(y):
+        y = np.concatenate([y, np.zeros(start + len(part) - len(y))])
+    y[start : start + len(part)] += part
+    return y
+
+
+def bell(freqs, dur, tau, gain=1.0):
+    """A soft struck tone: each partial in `freqs` as (Hz, level)."""
+    t = np.arange(int(SR * dur)) / SR
+    env = np.minimum(1, t / 0.004) * np.exp(-t / tau)
+    return gain * env * sum(level * np.sin(2 * np.pi * f * t) for f, level in freqs)
+
+
+def check():
+    # A move hit played harder and brighter, with a short high click on top
+    p = PARAMS['Move']
+    y = hit(dict(p, lo=p['lo'] * 1.6, hi=p['hi'] * 1.8, ng=p['ng'] * 1.3), 0.16)
+    t = np.arange(int(SR * 0.012)) / SR
+    click = bandnoise(len(t), 2500, 7000, 9) * np.exp(-t / 0.002)
+    y = place(y / np.abs(y).max(), 0.5 * click, 0)
+    y = place(y, bell([(1320, 1), (2640, 0.25)], 0.12, 0.03, 0.18), 0.004)
+    return y / np.abs(y).max() * 0.95
+
+
+def castle():
+    # King then rook: two move hits, the second a little higher and softer
+    p = PARAMS['Move']
+    first = hit(p, 0.14)
+    second = hit(dict(p, modes=[m * 1.12 for m in p['modes']], tf=p['tf'] * 1.1), 0.14)
+    y = place(first / np.abs(first).max(), 0.8 * second / np.abs(second).max(), 0.085)
+    return y / np.abs(y).max() * 0.95
+
+
+def mate():
+    # The capture knock, then a falling three-note chime that rings out
+    knock = capture()
+    y = place(np.zeros(1), knock, 0)
+    for i, (f, at) in enumerate([(784, 0.10), (659, 0.24), (523, 0.38)]):
+        y = place(y, bell([(f, 1), (f * 2, 0.3), (f * 3, 0.1)], 0.9 if i == 2 else 0.5, 0.35 if i == 2 else 0.12, 0.55), at)
+    return y / np.abs(y).max() * 0.9
 
 
 def write(name, y):
@@ -63,4 +98,6 @@ def write(name, y):
 if __name__ == '__main__':
     write('move', move())
     write('capture', capture())
-    write('notify', notify())
+    write('check', check())
+    write('castle', castle())
+    write('mate', mate())

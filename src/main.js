@@ -1014,13 +1014,21 @@ syncSetup();
 // Hover the eval bar for the exact score
 const barEl = $('evalbar');
 const barTip = $('bar-tip');
-barEl.addEventListener('pointermove', (event) => {
+let barTimer;
+const showBarTip = (event) => {
   barTip.textContent = barEl.dataset.tip || '–';
   barTip.hidden = false;
   const box = barEl.getBoundingClientRect();
   barTip.style.top = `${Math.min(Math.max(event.clientY - box.top, 16), box.height - 16)}px`;
+  // A tap has no hover, so the readout stays up for a moment
+  clearTimeout(barTimer);
+  if (event.pointerType !== 'mouse') barTimer = setTimeout(() => (barTip.hidden = true), 2500);
+};
+barEl.addEventListener('pointerdown', showBarTip);
+barEl.addEventListener('pointermove', showBarTip);
+barEl.addEventListener('pointerleave', (event) => {
+  if (event.pointerType === 'mouse') barTip.hidden = true;
 });
-barEl.addEventListener('pointerleave', () => (barTip.hidden = true));
 
 // Mute button next to the display menu, remembered with the other display prefs
 const soundBtn = $('sound-btn');
