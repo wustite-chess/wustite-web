@@ -74,39 +74,44 @@
           </div>
           <div class="field">
             <span class="label">Your clock</span>
-            <div class="chips" role="group" aria-label="Your clock">
+            <div class="presets" role="group" aria-label="Your clock">
+              <button type="button" data-clock="1+0" aria-pressed="false"><strong>1+0</strong><span>Bullet</span></button>
+              <button type="button" data-clock="2+1" aria-pressed="false"><strong>2+1</strong><span>Bullet</span></button>
+              <button type="button" data-clock="3+0" aria-pressed="false"><strong>3+0</strong><span>Blitz</span></button>
+              <button type="button" data-clock="3+2" aria-pressed="false"><strong>3+2</strong><span>Blitz</span></button>
+              <button type="button" data-clock="5+0" aria-pressed="false"><strong>5+0</strong><span>Blitz</span></button>
+              <button type="button" data-clock="5+3" aria-pressed="true"><strong>5+3</strong><span>Blitz</span></button>
+              <button type="button" data-clock="10+0" aria-pressed="false"><strong>10+0</strong><span>Rapid</span></button>
+              <button type="button" data-clock="10+5" aria-pressed="false"><strong>10+5</strong><span>Rapid</span></button>
+              <button type="button" data-clock="15+10" aria-pressed="false"><strong>15+10</strong><span>Rapid</span></button>
               <button type="button" data-clock="" aria-pressed="false" class="word">Unlimited</button>
-              <button type="button" data-clock="1+0" aria-pressed="false">1+0</button>
-              <button type="button" data-clock="3+2" aria-pressed="false">3+2</button>
-              <button type="button" data-clock="5+3" aria-pressed="true">5+3</button>
-              <button type="button" data-clock="10+5" aria-pressed="false">10+5</button>
-              <button type="button" data-clock="custom" aria-pressed="false" class="word">Custom</button>
+              <button type="button" data-clock="custom" aria-pressed="false" class="word wide">Custom</button>
             </div>
             <div class="custom" id="clock-custom" hidden>
               <label><input type="number" id="custom-min" min="0.25" max="180" step="0.25" value="15" /> min</label>
               <span class="plus">+</span>
-              <label><input type="number" id="custom-inc" min="0" max="60" step="1" value="10" /> s per move</label>
+              <label><input type="number" id="custom-inc" min="0" max="60" step="1" value="10" /> s</label>
             </div>
           </div>
           <div class="field">
-            <span class="label">Wustite thinks</span>
+            <span class="label">Wustite's time</span>
             <div class="segmented" role="group" aria-label="How Wustite uses time">
               <button type="button" data-mode="move" aria-pressed="true">Per move</button>
-              <button type="button" data-mode="game" aria-pressed="false">Whole game</button>
+              <button type="button" data-mode="game" aria-pressed="false">Own clock</button>
             </div>
             <div class="chips" id="think-move" role="group" aria-label="Time per move">
-              <button type="button" data-think="100" aria-pressed="false">0.1 s</button>
               <button type="button" data-think="500" aria-pressed="false">0.5 s</button>
               <button type="button" data-think="1000" aria-pressed="true">1 s</button>
               <button type="button" data-think="3000" aria-pressed="false">3 s</button>
-              <button type="button" data-think="custom" aria-pressed="false" class="word wide">Custom</button>
+              <button type="button" data-think="5000" aria-pressed="false">5 s</button>
+              <button type="button" data-think="10000" aria-pressed="false">10 s</button>
+              <button type="button" data-think="custom" aria-pressed="false" class="word">Custom</button>
             </div>
             <div class="custom" id="think-custom" hidden>
-              <label><input type="number" id="custom-think" min="0.05" max="60" step="0.05" value="2" /> s per move</label>
+              <label><input type="number" id="custom-think" min="0.05" max="60" step="0.05" value="2" /> s</label>
             </div>
             <div class="chips" id="think-game" role="group" aria-label="Wustite's clock" hidden>
-              <button type="button" data-eclock="same" aria-pressed="true" class="word">Same as you</button>
-              <button type="button" data-eclock="1+0" aria-pressed="false">1+0</button>
+              <button type="button" data-eclock="same" aria-pressed="true" class="word wide">Same as yours</button>
               <button type="button" data-eclock="3+2" aria-pressed="false">3+2</button>
               <button type="button" data-eclock="5+3" aria-pressed="false">5+3</button>
               <button type="button" data-eclock="10+5" aria-pressed="false">10+5</button>
@@ -115,7 +120,7 @@
             <div class="custom" id="eclock-custom" hidden>
               <label><input type="number" id="ecustom-min" min="0.25" max="180" step="0.25" value="15" /> min</label>
               <span class="plus">+</span>
-              <label><input type="number" id="ecustom-inc" min="0" max="60" step="1" value="10" /> s per move</label>
+              <label><input type="number" id="ecustom-inc" min="0" max="60" step="1" value="10" /> s</label>
             </div>
           </div>
           <button type="button" id="start" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>Start game</button>
