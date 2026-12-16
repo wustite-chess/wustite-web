@@ -756,8 +756,13 @@ document.addEventListener('keydown', (event) => {
   if (!started || event.target.closest('input, select, textarea')) return;
   if (event.key === 'ArrowLeft') go(cur.parent);
   else if (event.key === 'ArrowRight') go(cur.next ?? cur.children[0]);
-  else if (event.key === 'Home') go(root);
+  else if (event.key === 'Home' || event.key === 'ArrowUp') go(root);
   else if (event.key === 'End') go(mainEnd());
+  else if (event.key === 'ArrowDown') {
+    let n = cur;
+    while (n.next ?? n.children[0]) n = n.next ?? n.children[0];
+    go(n);
+  }
   else return;
   event.preventDefault();
 });
