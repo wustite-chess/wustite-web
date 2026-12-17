@@ -1,4 +1,4 @@
-// Our own wooden board sounds, made by scripts/make-sounds.py
+// Our own wooden board sounds
 // Imported so the build gives each file a content hash: a changed sound never comes from the cache
 import moveUrl from './sounds/move.mp3';
 import captureUrl from './sounds/capture.mp3';
