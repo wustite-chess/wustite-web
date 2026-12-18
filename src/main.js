@@ -438,7 +438,7 @@ function renderSheet() {
     row.className = 'row';
     row.setAttribute('role', 'listitem');
     const num = document.createElement('span');
-    num.className = 'n';
+    num.className = 'num';
     num.textContent = `${n}.`;
     row.append(num);
     rows.push(row);

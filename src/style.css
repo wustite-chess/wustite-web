@@ -447,8 +447,8 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 }
 
 .moves .row:nth-child(even) { background: rgb(239 233 222 / 0.02); }
-.moves .n { color: var(--muted); }
-.moves .row.blank .n { opacity: 0.4; }
+.moves .num { color: var(--muted); }
+.moves .row.blank .num { opacity: 0.4; }
 
 .mv {
   justify-self: start;
