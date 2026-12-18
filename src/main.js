@@ -648,8 +648,8 @@ function render() {
   const away = cur !== end;
   $('to-game').hidden = !away;
   $('play-here').hidden = !away || thinking || !!flagged;
-  $('prev').disabled = cur === root;
-  $('next').disabled = !(cur.next ?? cur.children[0]);
+  $('first').disabled = $('prev').disabled = cur === root;
+  $('last').disabled = $('next').disabled = !(cur.next ?? cur.children[0]);
   const back = positionAt(end).turn === settings.color ? 2 : 1;
   $('takeback').disabled = thinking || !!flagged || end.ply < back;
 
@@ -674,6 +674,14 @@ movesEl.addEventListener('click', (event) => {
   const id = event.target.closest('.mv[data-id]')?.dataset.id;
   if (id !== undefined) go(nodes.get(Number(id)));
 });
+// End of the line being viewed, following variations like the down arrow
+function goLineEnd() {
+  let n = cur;
+  while (n.next ?? n.children[0]) n = n.next ?? n.children[0];
+  go(n);
+}
+$('first').addEventListener('click', () => go(root));
+$('last').addEventListener('click', goLineEnd);
 $('prev').addEventListener('click', () => go(cur.parent));
 $('next').addEventListener('click', () => go(cur.next ?? cur.children[0]));
 $('to-game').addEventListener('click', () => go(mainEnd()));
@@ -778,11 +786,7 @@ document.addEventListener('keydown', (event) => {
   else if (event.key === 'ArrowRight') go(cur.next ?? cur.children[0]);
   else if (event.key === 'Home' || event.key === 'ArrowUp') go(root);
   else if (event.key === 'End') go(mainEnd());
-  else if (event.key === 'ArrowDown') {
-    let n = cur;
-    while (n.next ?? n.children[0]) n = n.next ?? n.children[0];
-    go(n);
-  }
+  else if (event.key === 'ArrowDown') goLineEnd();
   else return;
   event.preventDefault();
 });

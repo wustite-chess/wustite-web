@@ -495,7 +495,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 }
 
 .nav { display: flex; align-items: center; gap: 4px; padding-top: 8px; }
-.nav #next { margin-right: auto; }
+.nav #last { margin-right: auto; }
 
 .link {
   height: 28px;
