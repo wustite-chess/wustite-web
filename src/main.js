@@ -192,6 +192,25 @@ function drawPlayers() {
   row($('row-engine'), engineColor(), engineSay, seconds(thinkMs()));
 }
 
+// Lichess-style material: each side shows the pieces it is up, and the side ahead shows +points
+const VALUES = { queen: 9, rook: 5, bishop: 3, knight: 3, pawn: 1 };
+function drawMaterial(pos) {
+  const up = (color, role) => pos.board.pieces(color, role).size() - pos.board.pieces(color === 'white' ? 'black' : 'white', role).size();
+  for (const [id, color] of [['row-you', settings.color], ['row-engine', engineColor()]]) {
+    const figs = Object.keys(VALUES).flatMap((role) =>
+      Array.from({ length: Math.max(0, up(color, role)) }, () => {
+        const fig = document.createElement('i');
+        fig.className = `fig ${roleToChar(role)}`;
+        return fig;
+      }),
+    );
+    const points = Object.entries(VALUES).reduce((sum, [role, v]) => sum + v * up(color, role), 0);
+    const el = document.querySelector(`#${id} .material`);
+    el.replaceChildren(...figs);
+    if (points > 0) el.append(Object.assign(document.createElement('span'), { textContent: `+${points}` }));
+  }
+}
+
 // Braille spinner while Wustite loads or thinks
 const SPIN = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
 let spinFrame = 0;
@@ -623,6 +642,7 @@ function render() {
   renderSheet();
   drawGraph();
   drawOpening();
+  drawMaterial(pos);
   drawPlayers();
 
   const away = cur !== end;

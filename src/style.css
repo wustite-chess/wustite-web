@@ -307,7 +307,7 @@ h1 img { display: block; width: 24px; height: 24px; }
 
 .player {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
   gap: 12px;
   height: 40px;
@@ -319,6 +319,10 @@ h1 img { display: block; width: 24px; height: 24px; }
 }
 
 .player .who { color: var(--text); font-weight: 500; }
+.player .material { display: flex; align-items: center; color: var(--muted); font: 400 13px/1 var(--mono); }
+.player .material .fig { margin-right: -3px; }
+.player .material span { margin-left: 6px; }
+.player .material:empty { display: none; }
 .player .state { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
 .player .spinner { display: none; width: 1ch; color: var(--oxide); font: 400 18px/1 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', monospace; }
 .player.busy .spinner { display: inline-block; }
