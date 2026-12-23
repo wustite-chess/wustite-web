@@ -597,7 +597,8 @@ graphEl.addEventListener('click', (event) => {
 });
 
 function drawOpening() {
-  if (!prefs.opening || !started) return;
+  openingEl.hidden = !!startFen;
+  if (!prefs.opening || !started || startFen) return;
   if (!openings) {
     import('./openings.json').then((m) => {
       openings = m.default;
@@ -606,7 +607,7 @@ function drawOpening() {
     return;
   }
   let name = null;
-  const pos = startPos();
+  const pos = Chess.default();
   for (const uci of ucisTo(cur)) {
     pos.play(normalizeMove(pos, parseUci(uci)));
     name = openings[key(pos)] ?? name;
