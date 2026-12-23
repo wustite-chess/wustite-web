@@ -83,7 +83,8 @@ def mate():
     knock = capture()
     y = place(np.zeros(1), knock, 0)
     for i, (f, at) in enumerate([(784, 0.10), (659, 0.24), (523, 0.38)]):
-        y = place(y, bell([(f, 1), (f * 2, 0.3), (f * 3, 0.1)], 0.9 if i == 2 else 0.5, 0.35 if i == 2 else 0.12, 0.55), at)
+        y = place(y, bell([(f, 1), (f * 2, 0.3), (f * 3, 0.1)], 2.2 if i == 2 else 0.9, 0.35 if i == 2 else 0.12, 0.55), at)
+    y[-SR // 2 :] *= np.linspace(1, 0, SR // 2) ** 2
     return y / np.abs(y).max() * 0.9
 
 
