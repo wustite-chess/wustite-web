@@ -4,10 +4,44 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Play Wustite</title>
-    <meta name="description" content="Play chess in your browser against Wustite, an open-source chess engine written in Rust" />
+    <meta name="description" content="Play chess free in your browser against Wustite, an open-source engine written in Rust. Pick a time control or set up your own position. No account needed." />
+    <link rel="canonical" href="https://wustite-chess.github.io/wustite-web/" />
     <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="icon-512.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#161513" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Play Wustite" />
+    <meta property="og:title" content="Play Wustite" />
+    <meta property="og:description" content="Play chess free in your browser against Wustite, an open-source engine written in Rust. Pick a time control or set up your own position. No account needed." />
+    <meta property="og:url" content="https://wustite-chess.github.io/wustite-web/" />
+    <meta property="og:image" content="https://wustite-chess.github.io/wustite-web/social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A chess board beside the words Play Wustite" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Play Wustite",
+        "url": "https://wustite-chess.github.io/wustite-web/",
+        "description": "Play chess free in your browser against Wustite, an open-source engine written in Rust. Pick a time control or set up your own position. No account needed.",
+        "image": "https://wustite-chess.github.io/wustite-web/social.png",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and WebAssembly",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "sameAs": ["https://github.com/wustite-chess/wustite-web", "https://github.com/wustite-chess/wustite"]
+      }
+    </script>
   </head>
   <body>
+    <noscript>
+      <p>Wustite is a free, open-source chess engine written in Rust. It runs in your browser, so turn on JavaScript to play. The code is on <a href="https://github.com/wustite-chess/wustite-web">GitHub</a>.</p>
+    </noscript>
     <main class="app">
       <div class="board-col">
         <div class="board-row">
