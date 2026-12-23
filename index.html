@@ -260,6 +260,8 @@
           <div class="actions">
             <button type="button" id="new-game" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>New game</button>
             <button type="button" id="takeback" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>Take back</button>
+            <button type="button" id="draw" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 9h14M5 15h14" /></svg>Draw</button>
+            <button type="button" id="resign" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 21V4h13l-3 4 3 4H5" /></svg>Resign</button>
           </div>
         </section>
 
@@ -273,6 +275,15 @@
         </footer>
       </aside>
     </main>
+    <dialog id="confirm" class="confirm" aria-labelledby="confirm-text">
+      <form method="dialog">
+        <p id="confirm-text"></p>
+        <div class="actions">
+          <button class="btn" value="no">Cancel</button>
+          <button class="btn primary" id="confirm-yes" value="yes"></button>
+        </div>
+      </form>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

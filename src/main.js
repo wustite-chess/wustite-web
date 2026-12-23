@@ -44,7 +44,8 @@ let started = false;
 let engineReady = false;
 let thinking = false;
 let searchId = 0;
-let flagged = null; // colour that ran out of time
+let ended = null; // { by: 'time' | 'resign' | 'draw', loser }, for games that stop without a final position
+let drawOffer = null; // { node, declined }: your last draw offer and the position it was made in
 let clocks = null; // { white, black: ms left, spec: { white, black: { base, inc } | null }, running, since }
 let engineError = null;
 let watchdog;
@@ -64,7 +65,7 @@ function reset(fen = null) {
   nodes = new Map();
   root = newNode(null);
   cur = root;
-  flagged = null;
+  ended = null;
 }
 
 const engineColor = () => (settings.color === 'white' ? 'black' : 'white');
@@ -97,7 +98,11 @@ function positionAt(node) {
 const key = (pos) => makeFen(pos.toSetup()).split(' ').slice(0, 4).join(' ');
 
 function resultAt(node) {
-  if (flagged && node === mainEnd()) return flagged === settings.color ? 'You ran out of time, Wustite wins' : 'Wustite ran out of time, you win';
+  if (ended && node === mainEnd()) {
+    if (ended.by === 'draw') return 'Draw by agreement';
+    if (ended.by === 'resign') return 'You resigned, Wustite wins';
+    return ended.loser === settings.color ? 'You ran out of time, Wustite wins' : 'Wustite ran out of time, you win';
+  }
   const pos = positionAt(node);
   const outcome = pos.outcome();
   if (outcome) {
@@ -164,7 +169,7 @@ function switchClock(moved) {
   }
   const end = mainEnd();
   const turn = positionAt(end).turn;
-  clocks.running = started && !flagged && !resultAt(end) && hasClock(turn) ? turn : null;
+  clocks.running = started && !ended && !resultAt(end) && hasClock(turn) ? turn : null;
   clocks.since = now;
 }
 
@@ -173,6 +178,16 @@ const fmt = (ms) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+
+// Stops the live game where it stands
+function endGame(how) {
+  if (clocks?.running) clocks[clocks.running] = Math.max(0, timeLeft(clocks.running));
+  ended = how;
+  searchId++;
+  thinking = false;
+  switchClock();
+  render();
+}
 
 // Player rows: name, what they are doing, clock
 function drawPlayers() {
@@ -188,7 +203,7 @@ function drawPlayers() {
     el.classList.toggle('to-move', started && !result && turn === color);
     el.classList.toggle('low', hasClock(color) && timeLeft(color) < 20000);
   };
-  const engineSay = engineError ? 'Engine error' : !engineReady ? 'Loading' : thinking ? 'Thinking' : '';
+  const engineSay = engineError ? 'Engine error' : !engineReady ? 'Loading' : thinking ? 'Thinking' : drawOffer?.node === end && !result ? (drawOffer.declined ? 'Draw declined' : 'Considering') : '';
   $('row-engine').classList.toggle('busy', !engineError && (!engineReady || thinking));
   row($('row-you'), settings.color, '', '');
   row($('row-engine'), engineColor(), engineSay, seconds(thinkMs()));
@@ -225,12 +240,7 @@ setInterval(() => {
 setInterval(() => {
   if (!clocks?.running) return;
   if (timeLeft(clocks.running) <= 0) {
-    clocks[clocks.running] = 0;
-    flagged = clocks.running;
-    searchId++;
-    thinking = false;
-    switchClock();
-    render();
+    endGame({ by: 'time', loser: clocks.running });
   }
   drawPlayers();
 }, 100);
@@ -272,7 +282,7 @@ function onBoardMove(orig, dest, meta) {
 
 function userMove(move) {
   // Your move in an earlier position, on your turn, takes the game back to there
-  if (cur !== mainEnd() && !thinking && !flagged && positionAt(cur).turn === settings.color) makeMain(cur);
+  if (cur !== mainEnd() && !thinking && !ended && positionAt(cur).turn === settings.color) makeMain(cur);
   const parent = cur;
   const gameMove = parent === mainEnd() && !resultAt(parent);
   const child = addMove(parent, move);
@@ -359,6 +369,18 @@ function whiteEval(score, mover) {
   return kind === 'mate' ? { mate: value } : { cp: value };
 }
 
+// Wustite takes a draw when it is a pawn or more down, or when a long or simplified game is level
+function answerDraw(data) {
+  const end = mainEnd();
+  if (drawOffer?.node !== end || ended) return;
+  const pos = positionAt(end);
+  const score = evalPawns(whiteEval(data.score, pos.turn)) * (engineColor() === 'white' ? 1 : -1);
+  const late = end.ply >= 40 || pos.board.occupied.size() <= 12;
+  if (!data.error && (score <= -1 || (late && score <= 0.2))) return endGame({ by: 'draw' });
+  drawOffer.declined = true;
+  render();
+}
+
 function onWorkerMessage({ data }) {
   if (data.type === 'ready') {
     engineReady = true;
@@ -366,6 +388,7 @@ function onWorkerMessage({ data }) {
     render();
     return;
   }
+  if (data.id === `draw-${searchId}`) return answerDraw(data);
   if (data.id === -searchId) {
     const end = mainEnd();
     if (!data.error && !end.eval) Object.assign(end, { eval: whiteEval(data.score, positionAt(end).turn), depth: data.depth, nodes: data.nodes });
@@ -412,16 +435,18 @@ function figurine(node) {
   s.className = 'mv';
   s.dataset.id = node.id;
   s.classList.toggle('current', node === cur);
-  const san = node.san;
-  if ('KQRBN'.includes(san[0])) {
+  // Piece letters become figurines, for the moving piece and for a promotion
+  for (const part of node.san.split(/([KQRBN])/)) {
+    if (!/[KQRBN]/.test(part)) {
+      s.append(part);
+      continue;
+    }
     const fig = document.createElement('i');
-    fig.className = `fig ${san[0].toLowerCase()}`;
+    fig.className = `fig ${part.toLowerCase()}`;
     fig.setAttribute('aria-hidden', 'true');
-    s.append(fig, san.slice(1));
-    s.setAttribute('aria-label', san);
-  } else {
-    s.textContent = san;
+    s.append(fig);
   }
+  s.setAttribute('aria-label', node.san);
   return s;
 }
 
@@ -629,7 +654,7 @@ function render() {
   document.body.classList.toggle('pre', !started);
 
   const result = resultAt(end);
-  statusEl.textContent = !engineReady ? 'Loading engine' : result ?? (thinking ? 'Wustite is thinking' : 'Your move');
+  statusEl.textContent = !engineReady ? 'Loading engine' : result ?? (thinking ? 'Wustite is thinking' : drawOffer?.node === end && drawOffer.declined ? 'Wustite declined the draw' : 'Your move');
 
   const shown = lastEval(cur);
   $('depth').textContent = shown?.depth ?? '–';
@@ -639,14 +664,16 @@ function render() {
   // Eval bar: White's share. Only a found mate fills it; otherwise it stops at 5% and 95%
   const mated = pos.isCheckmate() ? pos.turn : null;
   const e = mated ? { mate: mated === 'white' ? -0 : 0, over: true } : shown?.eval;
-  const white = mated ? (mated === 'white' ? 0 : 100) : e?.mate !== undefined ? (e.mate > 0 ? 100 : 0) : 50 + 45 * Math.tanh(evalPawns(e) / 3);
+  const drawn = !!resultAt(cur)?.startsWith('Draw');
+  const white = drawn ? 50 : mated ? (mated === 'white' ? 0 : 100) : e?.mate !== undefined ? (e.mate > 0 ? 100 : 0) : 50 + 45 * Math.tanh(evalPawns(e) / 3);
   const bar = $('evalbar');
   bar.querySelector('.white').style.height = `${white}%`;
   bar.classList.toggle('flipped', settings.color === 'black');
   const score = bar.querySelector('.score');
-  score.textContent = !e ? '' : e.over ? (mated === 'white' ? '0-1' : '1-0') : e.mate !== undefined ? `M${Math.abs(e.mate)}` : (Math.abs(e.cp) >= 1000 ? Math.round(Math.abs(e.cp) / 100) : Math.abs(e.cp / 100).toFixed(1));
+  bar.classList.toggle('drawn', drawn);
+  score.textContent = drawn ? '½' : !e ? '' : e.over ? (mated === 'white' ? '0-1' : '1-0') : e.mate !== undefined ? `M${Math.abs(e.mate)}` : (Math.abs(e.cp) >= 1000 ? Math.round(Math.abs(e.cp) / 100) : Math.abs(e.cp / 100).toFixed(1));
   score.classList.toggle('on-white', white >= 50);
-  bar.dataset.tip = !e ? '' : e.over ? (mated === 'white' ? 'Black wins' : 'White wins') : `${evalText(e)}${shown?.depth ? `  depth ${shown.depth}` : ''}`;
+  bar.dataset.tip = drawn ? 'Draw' : !e ? '' : e.over ? (mated === 'white' ? 'Black wins' : 'White wins') : `${evalText(e)}${shown?.depth ? `  depth ${shown.depth}` : ''}`;
   if (!$('bar-tip').hidden) $('bar-tip').textContent = bar.dataset.tip || '–';
 
   // FEN and PGN boxes follow the board unless you are typing in them
@@ -661,11 +688,13 @@ function render() {
 
   const away = cur !== end;
   $('to-game').hidden = !away;
-  $('play-here').hidden = !away || thinking || !!flagged;
+  $('play-here').hidden = !away || thinking || !!ended;
   $('first').disabled = $('prev').disabled = cur === root;
   $('last').disabled = $('next').disabled = !(cur.next ?? cur.children[0]);
   const back = positionAt(end).turn === settings.color ? 2 : 1;
-  $('takeback').disabled = thinking || !!flagged || end.ply < back;
+  $('takeback').disabled = thinking || !!ended || end.ply < back;
+  $('resign').disabled = !!result;
+  $('draw').disabled = !!result || !engineReady || thinking || drawOffer?.node === end;
 }
 
 /* Navigation and game actions */
@@ -698,7 +727,7 @@ $('to-game').addEventListener('click', () => go(mainEnd()));
 function makeMain(node) {
   for (const n of pathTo(node)) n.parent.next = n;
   node.next = null;
-  flagged = null;
+  ended = null;
 }
 
 // Makes the line to the current position the game, then lets Wustite answer
@@ -726,7 +755,7 @@ function deleteFrom(node) {
   drop(node);
   if (main) {
     cg.cancelPremove();
-    flagged = null;
+    ended = null;
     searchId++;
     thinking = false;
     switchClock();
@@ -892,6 +921,27 @@ $('new-game').addEventListener('click', toSetup);
 ['custom-min', 'custom-inc', 'custom-think', 'ecustom-min', 'ecustom-inc'].forEach((id) => $(id).addEventListener('input', syncSetup));
 $('takeback').addEventListener('click', takeBack);
 
+// Draw and resign ask first; the answer only counts if the game is still going
+const confirmEl = $('confirm');
+let onConfirm;
+function ask(question, label, act) {
+  $('confirm-text').textContent = question;
+  $('confirm-yes').textContent = label;
+  onConfirm = act;
+  confirmEl.returnValue = '';
+  confirmEl.showModal();
+}
+confirmEl.addEventListener('close', () => confirmEl.returnValue === 'yes' && started && !resultAt(mainEnd()) && onConfirm());
+$('resign').addEventListener('click', () => ask('Resign this game?', 'Resign', () => endGame({ by: 'resign', loser: settings.color })));
+$('draw').addEventListener('click', () =>
+  ask('Offer Wustite a draw?', 'Offer draw', () => {
+    if (thinking) return;
+    drawOffer = { node: mainEnd() };
+    worker.postMessage({ fen: startFen ?? undefined, moves: ucisTo(mainEnd()), id: `draw-${++searchId}`, movetime: 500 });
+    render();
+  }),
+);
+
 /* Board editor */
 
 const START_FEN = makeFen(Chess.default().toSetup());
@@ -1035,7 +1085,7 @@ function pgnResult() {
   const result = resultAt(end);
   if (!result) return '*';
   if (result.startsWith('Draw')) return '1/2-1/2';
-  const loser = flagged ?? (positionAt(end).isCheckmate() ? positionAt(end).turn : null);
+  const loser = ended?.loser ?? (positionAt(end).isCheckmate() ? positionAt(end).turn : null);
   return loser === 'white' ? '0-1' : '1-0';
 }
 
