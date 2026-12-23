@@ -512,11 +512,12 @@ function renderSheet() {
     row.classList.add('blank');
   }
   movesEl.replaceChildren(...rows);
-  const current = movesEl.querySelector('.current') ?? rows[last - 1];
+  // A finished game shows its result line, which sits below the last move
+  const current = (cur === end && movesEl.querySelector('.result')) || (movesEl.querySelector('.current') ?? rows[last - 1]);
   if (current) {
     const top = current.offsetTop;
     if (top < movesEl.scrollTop || top + current.offsetHeight > movesEl.scrollTop + movesEl.clientHeight) {
-      movesEl.scrollTop = Math.max(0, top - movesEl.clientHeight / 2);
+      movesEl.scrollTop = Math.max(0, top + (current.offsetHeight - movesEl.clientHeight) / 2);
     }
   }
 }
