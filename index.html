@@ -161,7 +161,61 @@
               <label><input type="number" id="ecustom-inc" min="0" max="60" step="1" value="10" /> s</label>
             </div>
           </div>
-          <button type="button" id="start" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>Start game</button>
+          <div class="actions">
+            <button type="button" id="edit-board" class="btn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" /></svg>Edit board</button>
+            <button type="button" id="start" class="btn primary"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>Start game</button>
+          </div>
+        </section>
+
+        <section id="editor" class="setup" aria-label="Edit board" hidden>
+          <div class="field">
+            <span class="label">Pieces</span>
+            <div class="palette cg-wrap" role="group" aria-label="Pieces">
+              <button type="button" data-tool="white king" aria-label="White king" aria-pressed="false"><piece class="white king"></piece></button>
+              <button type="button" data-tool="white queen" aria-label="White queen" aria-pressed="false"><piece class="white queen"></piece></button>
+              <button type="button" data-tool="white rook" aria-label="White rook" aria-pressed="false"><piece class="white rook"></piece></button>
+              <button type="button" data-tool="white bishop" aria-label="White bishop" aria-pressed="false"><piece class="white bishop"></piece></button>
+              <button type="button" data-tool="white knight" aria-label="White knight" aria-pressed="false"><piece class="white knight"></piece></button>
+              <button type="button" data-tool="white pawn" aria-label="White pawn" aria-pressed="false"><piece class="white pawn"></piece></button>
+              <button type="button" data-tool="" aria-label="Move pieces" title="Move pieces" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16"><path d="M5 3l14 8-6 2-3 6z" /></svg></button>
+              <button type="button" data-tool="black king" aria-label="Black king" aria-pressed="false"><piece class="black king"></piece></button>
+              <button type="button" data-tool="black queen" aria-label="Black queen" aria-pressed="false"><piece class="black queen"></piece></button>
+              <button type="button" data-tool="black rook" aria-label="Black rook" aria-pressed="false"><piece class="black rook"></piece></button>
+              <button type="button" data-tool="black bishop" aria-label="Black bishop" aria-pressed="false"><piece class="black bishop"></piece></button>
+              <button type="button" data-tool="black knight" aria-label="Black knight" aria-pressed="false"><piece class="black knight"></piece></button>
+              <button type="button" data-tool="black pawn" aria-label="Black pawn" aria-pressed="false"><piece class="black pawn"></piece></button>
+              <button type="button" data-tool="bin" aria-label="Remove pieces" title="Remove pieces" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" width="16" height="16"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" /></svg></button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">To move</span>
+            <div class="segmented" role="group" aria-label="To move">
+              <button type="button" data-turn="w" aria-pressed="true">White</button>
+              <button type="button" data-turn="b" aria-pressed="false">Black</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Castling</span>
+            <div class="castling">
+              <label><input type="checkbox" data-castle="K" /> White O-O</label>
+              <label><input type="checkbox" data-castle="Q" /> White O-O-O</label>
+              <label><input type="checkbox" data-castle="k" /> Black O-O</label>
+              <label><input type="checkbox" data-castle="q" /> Black O-O-O</label>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="en-passant">En passant</label>
+            <select id="en-passant"></select>
+          </div>
+          <div class="field">
+            <div class="actions">
+              <button type="button" id="edit-reset" class="btn">Start position</button>
+              <button type="button" id="edit-clear" class="btn">Clear board</button>
+              <button type="button" id="edit-cancel" class="btn">Cancel</button>
+              <button type="button" id="edit-done" class="btn primary">Use position</button>
+            </div>
+            <p id="edit-problem" class="hint" aria-live="polite"></p>
+          </div>
         </section>
 
         <section id="game" class="game" aria-label="Game" hidden>

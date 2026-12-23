@@ -14,6 +14,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import './figurines.css';
 import './style.css';
 import { playSound } from './sound.js';
+import { enPassantSquares, positionProblem } from './positions.js';
 
 const $ = (id) => document.getElementById(id);
 const statusEl = $('status');
@@ -31,7 +32,7 @@ function spawnWorker() {
 }
 
 // Settings chosen before a game, and display toggles kept between visits
-const settings = { color: 'white', clock: '5+3', mode: 'move', think: '1000', eclock: 'same' };
+const settings = { color: 'white', clock: '5+3', mode: 'move', think: '1000', eclock: 'same', fen: null };
 const prefs = { evalbar: true, graph: true, search: false, opening: true, notation: true, coords: true, sound: true, ...JSON.parse(localStorage.getItem('wustite-prefs') ?? '{}') };
 
 // The game is a tree of moves. `next` is a node's main continuation; other children are variations.
@@ -49,6 +50,7 @@ let engineError = null;
 let watchdog;
 let openings = null;
 let startFen = null; // null is the standard start
+let editing = false;
 
 const newNode = (parent, fields = {}) => {
   const node = { id: nextId++, parent, children: [], next: null, ply: parent ? parent.ply + 1 : 0, ...fields };
@@ -240,16 +242,18 @@ const cg = Chessground($('board'), {
   premovable: { enabled: true },
   coordinates: true,
   animation: { duration: 150 },
+  events: { change: () => editing && drawEditor() },
 });
 
 function canMoveAt(node) {
-  if (!started) return engineReady && settings.color === 'white';
+  if (!started) return engineReady && positionAt(node).turn === settings.color;
   if (!engineReady) return false;
   if (node !== mainEnd() || resultAt(node)) return true; // exploring or analysing
   return !thinking && positionAt(node).turn === settings.color;
 }
 
 function onBoardMove(orig, dest, meta) {
+  if (editing) return;
   const pos = positionAt(cur);
   if (!started) startGame(); // moving a piece on the setup screen starts the game with those settings
   const from = parseSquare(orig);
@@ -576,7 +580,7 @@ function drawOpening() {
     return;
   }
   let name = null;
-  const pos = Chess.default();
+  const pos = startPos();
   for (const uci of ucisTo(cur)) {
     pos.play(normalizeMove(pos, parseUci(uci)));
     name = openings[key(pos)] ?? name;
@@ -594,6 +598,17 @@ function drawOpening() {
 }
 
 function render() {
+  for (const [name, on] of Object.entries(prefs)) {
+    document.body.classList.toggle(`hide-${name}`, !on);
+    const box = document.querySelector(`[data-pref="${name}"]`);
+    if (box) box.checked = on;
+  }
+  document.body.classList.toggle('editing', editing);
+  $('editor').hidden = !editing;
+  $('setup').hidden = started || editing;
+  $('game').hidden = !started;
+  if (editing) return drawEditor();
+
   const pos = positionAt(cur);
   const end = mainEnd();
   const movable = canMoveAt(cur);
@@ -610,8 +625,6 @@ function render() {
         : { color: movable ? pos.turn : undefined, dests: movable ? chessgroundDests(pos) : new Map() },
   });
 
-  $('setup').hidden = started;
-  $('game').hidden = !started;
   document.body.classList.toggle('pre', !started);
 
   const result = resultAt(end);
@@ -652,12 +665,6 @@ function render() {
   $('last').disabled = $('next').disabled = !(cur.next ?? cur.children[0]);
   const back = positionAt(end).turn === settings.color ? 2 : 1;
   $('takeback').disabled = thinking || !!flagged || end.ply < back;
-
-  for (const [name, on] of Object.entries(prefs)) {
-    document.body.classList.toggle(`hide-${name}`, !on);
-    const box = document.querySelector(`[data-pref="${name}"]`);
-    if (box) box.checked = on;
-  }
 }
 
 /* Navigation and game actions */
@@ -803,7 +810,8 @@ function takeBack() {
   render();
 }
 
-function startGame(fen = null) {
+function startGame(fen = settings.fen) {
+  if (editing) closeEditor();
   if (engineError) {
     engineError = null;
     spawnWorker();
@@ -826,7 +834,7 @@ function toSetup() {
   thinking = false;
   started = false;
   clocks = null;
-  reset();
+  reset(settings.fen);
   render();
 }
 
@@ -882,6 +890,142 @@ $('start').addEventListener('click', () => startGame());
 $('new-game').addEventListener('click', toSetup);
 ['custom-min', 'custom-inc', 'custom-think', 'ecustom-min', 'ecustom-inc'].forEach((id) => $(id).addEventListener('input', syncSetup));
 $('takeback').addEventListener('click', takeBack);
+
+/* Board editor */
+
+const START_FEN = makeFen(Chess.default().toSetup());
+const castleBoxes = [...document.querySelectorAll('[data-castle]')];
+let tool = ''; // '' drags pieces around, 'bin' removes them, 'white queen' places one
+let editTurn = 'w';
+let editEp = '-'; // the square a pawn just skipped, or '-'
+
+const toolPiece = (name) => {
+  const [color, role] = name.split(' ');
+  return role && { color, role };
+};
+const editedFen = () => {
+  const rights = castleBoxes.filter((b) => b.checked && !b.disabled).map((b) => b.dataset.castle);
+  return `${cg.getFen()} ${editTurn} ${rights.join('') || '-'} ${editEp} 0 1`;
+};
+
+function openEditor(fen) {
+  const [, turn = 'w', rights = '-', ep = '-'] = fen.split(/\s+/);
+  editing = true;
+  editTurn = turn;
+  editEp = ep;
+  castleBoxes.forEach((b) => (b.checked = rights.includes(b.dataset.castle)));
+  cg.set({
+    fen,
+    lastMove: undefined,
+    check: false,
+    autoCastle: false,
+    movable: { free: true, color: 'both', dests: undefined },
+    premovable: { enabled: false },
+    draggable: { deleteOnDropOff: true },
+    highlight: { lastMove: false },
+  });
+  render();
+}
+
+function closeEditor() {
+  editing = false;
+  cg.cancelMove();
+  cg.set({ autoCastle: true, movable: { free: false }, premovable: { enabled: true }, draggable: { deleteOnDropOff: false }, highlight: { lastMove: true } });
+}
+
+function drawEditor() {
+  const has = (square, color, role) => {
+    const piece = cg.state.pieces.get(square);
+    return piece?.color === color && piece.role === role;
+  };
+  for (const box of castleBoxes) {
+    const right = box.dataset.castle;
+    const [color, rank] = right < 'a' ? ['white', 1] : ['black', 8];
+    box.disabled = !has(`e${rank}`, color, 'king') || !has(`${right.toLowerCase() === 'k' ? 'h' : 'a'}${rank}`, color, 'rook');
+  }
+  const squares = ['-', ...enPassantSquares(editedFen())];
+  if (!squares.includes(editEp)) editEp = '-';
+  $('en-passant').replaceChildren(...squares.map((square) => new Option(square === '-' ? 'None' : square, square, false, square === editEp)));
+  $('en-passant').disabled = squares.length === 1;
+  pick('tool', tool);
+  pick('turn', editTurn);
+  const problem = positionProblem(editedFen());
+  $('edit-problem').textContent = problem;
+  $('edit-done').disabled = !!problem;
+  if (document.activeElement !== $('fen')) $('fen').value = editedFen();
+}
+
+// With a piece or the bin picked, a press on the board places or removes, and dragging repeats it
+let brush = null; // { piece } while pressed; no piece means erase
+const pointAt = (event) => {
+  const { clientX, clientY } = event.touches?.[0] ?? event;
+  return [clientX, clientY];
+};
+function paint(event) {
+  const square = cg.getKeyAtDomPos(pointAt(event));
+  if (!square) return;
+  const { piece } = brush;
+  const changes = new Map([[square, piece]]);
+  // A side has one king, so placing it again moves it
+  if (piece?.role === 'king') for (const [k, p] of cg.state.pieces) if (k !== square && p.role === 'king' && p.color === piece.color) changes.set(k, undefined);
+  cg.setPieces(changes);
+  drawEditor();
+}
+for (const type of ['mousedown', 'touchstart']) {
+  $('board').addEventListener(
+    type,
+    (event) => {
+      if (!editing || !tool || event.button > 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const piece = toolPiece(tool);
+      const there = cg.state.pieces.get(cg.getKeyAtDomPos(pointAt(event)));
+      brush = { piece: piece && there?.role === piece.role && there.color === piece.color ? undefined : piece };
+      paint(event);
+    },
+    { capture: true, passive: false },
+  );
+}
+for (const type of ['mousemove', 'touchmove']) document.addEventListener(type, (event) => brush && paint(event));
+for (const type of ['mouseup', 'touchend', 'touchcancel']) document.addEventListener(type, () => (brush = null));
+
+document.querySelectorAll('[data-tool]').forEach((b) => {
+  const choose = () => {
+    tool = b.dataset.tool;
+    drawEditor();
+  };
+  const piece = toolPiece(b.dataset.tool);
+  // Drag a piece straight onto the board, or tap it and then tap squares
+  if (piece) for (const type of ['mousedown', 'touchstart']) b.addEventListener(type, (event) => !(event.button > 0) && cg.dragNewPiece(piece, event, true), { passive: true });
+  // Chessground cancels the click after a touch drag, so a tap is read from the pointer; click covers the keyboard
+  b.addEventListener('pointerup', (event) => b.contains(document.elementFromPoint(event.clientX, event.clientY)) && choose());
+  b.addEventListener('click', choose);
+});
+document.querySelectorAll('[data-turn]').forEach((b) =>
+  b.addEventListener('click', () => {
+    editTurn = b.dataset.turn;
+    drawEditor();
+  }),
+);
+castleBoxes.forEach((b) => b.addEventListener('change', drawEditor));
+$('en-passant').addEventListener('change', (event) => {
+  editEp = event.target.value;
+  drawEditor();
+});
+$('edit-board').addEventListener('click', () => openEditor(settings.fen ?? START_FEN));
+$('edit-reset').addEventListener('click', () => openEditor(START_FEN));
+$('edit-clear').addEventListener('click', () => openEditor('8/8/8/8/8/8/8/8 w - - 0 1'));
+$('edit-cancel').addEventListener('click', () => {
+  closeEditor();
+  render();
+});
+$('edit-done').addEventListener('click', () => {
+  const fen = editedFen();
+  settings.fen = fen === START_FEN ? null : fen;
+  closeEditor();
+  reset(settings.fen);
+  render();
+});
 
 /* FEN and PGN */
 
@@ -940,6 +1084,7 @@ const say = (text) => {
 function loadFen(text) {
   const fen = text.trim();
   const setup = parseFen(fen);
+  if (editing && setup.isOk) return openEditor(fen);
   if (setup.isErr || Chess.fromSetup(setup.value).isErr) return say('That FEN is not a legal position');
   startGame(fen === makeFen(Chess.default().toSetup()) ? null : fen);
   say('Position loaded');
@@ -973,7 +1118,7 @@ function loadPgn(text) {
 }
 
 const load = { fen: loadFen, pgn: loadPgn };
-const current = { fen: () => makeFen(positionAt(cur).toSetup()), pgn: makePgn };
+const current = { fen: () => (editing ? editedFen() : makeFen(positionAt(cur).toSetup())), pgn: makePgn };
 
 document.querySelectorAll('[data-copy]').forEach((b) =>
   b.addEventListener('click', () =>

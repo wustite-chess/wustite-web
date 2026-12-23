@@ -405,10 +405,10 @@ h1 img { display: block; width: 24px; height: 24px; }
 
 .btn:hover:not(:disabled) { background: #2e2b27; }
 .btn:active:not(:disabled) { transform: scale(0.98); }
-#start { border-color: transparent; background: var(--text); color: var(--bg); box-shadow: none; font-weight: 500; }
-#start:hover { background: #fffaf0; }
+.btn.primary { border-color: transparent; background: var(--text); color: var(--bg); box-shadow: none; font-weight: 500; }
+.btn.primary:hover:not(:disabled) { background: #fffaf0; }
 
-.btn:disabled { color: var(--muted); box-shadow: none; background: var(--surface); cursor: default; }
+.btn:disabled { border-color: var(--hairline); color: var(--muted); box-shadow: none; background: var(--surface); cursor: default; }
 
 button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
 
@@ -566,6 +566,47 @@ footer { display: flex; gap: 4px; margin: 0 0 0 -8px; }
 .notation-msg { margin: 0 0 0 44px; min-height: 16px; color: var(--muted); font-size: 12px; line-height: 16px; }
 
 input:focus-visible { outline: none; }
+
+/* Board editor */
+
+.palette { display: grid; grid-template-columns: repeat(7, 1fr); overflow: hidden; border-radius: 8px; background: var(--dark-sq); }
+
+.palette button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bg);
+  cursor: pointer;
+  touch-action: none;
+  transition: background-color 150ms var(--ease);
+}
+
+.palette button:hover { background: rgb(221 214 200 / 0.4); }
+.palette button[aria-pressed='true'] { background: var(--light-sq); }
+.palette button:focus-visible { outline-color: var(--bg); outline-offset: -2px; }
+.palette piece { inset: 2px; width: auto; height: auto; }
+.editing .cg-wrap cg-board { overflow: visible; }
+
+.castling { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; color: var(--text-2); font-size: 13px; }
+.castling label { display: flex; align-items: center; gap: 8px; }
+.castling input { margin: 0; accent-color: var(--oxide); }
+.castling label:has(:disabled) { opacity: 0.35; }
+#edit-problem { min-height: 16px; color: #f2555a; }
+
+#en-passant {
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+#en-passant:disabled { color: var(--muted); opacity: 1; cursor: default; }
 
 /* Small screens: board first, column below */
 
