@@ -13,6 +13,7 @@
   --oxide: #c8743f;
   --light-sq: #ddd6c8;
   --dark-sq: #8e8373;
+  --ui: 1;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sans: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -32,18 +33,25 @@ body {
 
 button, select { font: inherit; color: inherit; }
 
-/* Layout: board left, 280px column right, centred as one block */
+/* Layout: board left, sidebar right, centred as one block */
 
 .app {
-  --notation-h: 132px;
-  --board: min(calc(100vh - 64px - var(--notation-h)), calc(100vw - 380px), 720px);
+  --notation-h: calc(16px + 116px * var(--ui));
+  --board: min(calc(100vh - 64px - var(--notation-h)), calc(100vw - 76px - 304px * var(--ui)));
   display: grid;
-  grid-template-columns: auto 280px;
+  grid-template-columns: auto calc(280px * var(--ui));
   gap: 32px;
   justify-content: center;
   align-content: center;
   min-height: 100vh;
   padding: 32px 16px;
+}
+
+/* Everything grows with the window once the 1024 x 852 desktop layout fits with room to spare.
+   The board snaps to 8px, as chessground does, so the eval bar ends level with it. */
+@supports (zoom: tan(atan2(1px, 1px))) and (width: round(down, 9px, 8px)) {
+  :root { --ui: max(1, min(tan(atan2(100vh - 64px, 852px)), tan(atan2(100vw - 76px, 1024px)))); }
+  .app { --board: round(down, min(100vh - 64px - var(--notation-h), 100vw - 76px - 304px * var(--ui)), 8px); }
 }
 
 /* Board: flat, borderless, labels inside the edge squares */
@@ -53,7 +61,7 @@ button, select { font: inherit; color: inherit; }
 
 .bar-tip {
   position: absolute;
-  left: 32px;
+  left: calc(8px + 24px * var(--ui));
   z-index: 4;
   margin: 0;
   padding: 4px 8px;
@@ -69,8 +77,9 @@ button, select { font: inherit; color: inherit; }
 
 .evalbar {
   position: relative;
+  zoom: var(--ui);
   width: 24px;
-  height: var(--board);
+  height: calc(var(--board) / var(--ui));
   border-radius: 4px;
   overflow: hidden;
   background: #3a3630;
@@ -122,7 +131,7 @@ button, select { font: inherit; color: inherit; }
   background-size: 25% 25%;
 }
 
-.cg-wrap coords { font: 500 clamp(11px, calc(var(--board) / 52), 14px)/1 var(--mono); opacity: 1; }
+.cg-wrap coords { font: 500 max(11px, calc(var(--board) / 52))/1 var(--mono); opacity: 1; }
 .cg-wrap coords.ranks { top: 0; left: 0; height: 100%; width: 12.5%; }
 .cg-wrap coords.ranks coord { transform: none; padding: 4px 0 0 5px; }
 .cg-wrap coords.files { bottom: 0; left: 0; height: 12.5%; width: 100%; text-transform: none; }
@@ -172,7 +181,8 @@ cg-board square.check { background: radial-gradient(rgb(229 72 77 / 0.9) 0, rgb(
   display: flex;
   flex-direction: column;
   gap: 24px;
-  height: calc(var(--board) + var(--notation-h));
+  zoom: var(--ui);
+  height: calc((var(--board) + var(--notation-h)) / var(--ui));
   min-height: 0;
 }
 
@@ -235,9 +245,10 @@ h1 img { display: block; width: 24px; height: 24px; }
 .menu input { accent-color: var(--oxide); margin: 0; }
 
 /* Right-click menu on a variation move */
-.menu.context { position: fixed; top: auto; right: auto; width: 180px; }
+.menu.context { position: fixed; top: auto; right: auto; width: calc(180px * var(--ui)); }
 
 .menu.context button {
+  zoom: var(--ui);
   height: 32px;
   padding: 0 8px;
   border: 0;
@@ -422,6 +433,7 @@ h1 img { display: block; width: 24px; height: 24px; }
 .btn:disabled { border-color: var(--hairline); color: var(--muted); box-shadow: none; background: var(--surface); cursor: default; }
 
 .confirm {
+  zoom: var(--ui);
   width: 280px;
   padding: 16px;
   border: 1px solid var(--hairline);
@@ -565,7 +577,7 @@ footer { display: flex; gap: 4px; margin: 0 0 0 -8px; }
 
 /* FEN and PGN under the board */
 
-.notation { display: flex; flex-direction: column; gap: 8px; height: calc(var(--notation-h) - 16px); margin-left: 32px; }
+.notation { display: flex; flex-direction: column; gap: 8px; zoom: var(--ui); height: 116px; margin-left: calc(24px + 8px / var(--ui)); }
 .field-row { display: grid; grid-template-columns: 36px 1fr auto; align-items: start; gap: 8px; }
 .field-row label { padding-top: 8px; color: var(--muted); font: 400 12px/16px var(--mono); }
 .tools { display: flex; gap: 2px; }
