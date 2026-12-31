@@ -206,7 +206,7 @@ dependencies = [
 [[package]]
 name = "wustite"
 version = "0.5.2"
-source = "git+https://github.com/wustite-chess/wustite?rev=082a1b78c07ab2faa176a04eea2c9e8a45cd482d#082a1b78c07ab2faa176a04eea2c9e8a45cd482d"
+source = "git+https://github.com/wustite-chess/wustite?rev=41fead1ace5441449a9b21182f2c71c8e3863b23#41fead1ace5441449a9b21182f2c71c8e3863b23"
 dependencies = [
  "web-time",
  "winres",

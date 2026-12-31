@@ -9,7 +9,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-wustite = { git = "https://github.com/wustite-chess/wustite", rev = "082a1b78c07ab2faa176a04eea2c9e8a45cd482d", default-features = false }
+wustite = { git = "https://github.com/wustite-chess/wustite", rev = "41fead1ace5441449a9b21182f2c71c8e3863b23", default-features = false }
 wasm-bindgen = "0.2"
 
 [profile.release]
